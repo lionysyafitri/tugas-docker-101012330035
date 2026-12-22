@@ -1,6 +1,33 @@
-FROM python:3.11-slim
-WORKDIR /app
-ENV STUDENT_NIM=101012330035
-COPY app.py /app/app.py
-EXPOSE 8000
-CMD ["python", "/app/app.py"]
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    expose:
+      - "8000"
+    environment:
+      - DATABASE_PATH=/data/roomspace.db
+    volumes:
+      - room-reservation-data:/data
+    networks:
+      - app-net
+    restart: unless-stopped
+
+  nginx:
+    image: nginx:latest
+    ports:
+      - "8082:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - backend
+    networks:
+      - app-net
+    restart: unless-stopped
+
+volumes:
+  room-reservation-data:
+
+networks:
+  app-net:
+    driver: bridge
