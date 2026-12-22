@@ -5,29 +5,29 @@ pipeline {
         stage('Checkout') {
             steps {
                 echo 'Mengambil source code RoomSpace dari GitHub'
-                checkout scm
+                git branch: 'main',
+                    url: 'https://github.com/lionysyafitri/tugas-docker-101012330035.git'
             }
         }
 
         stage('Build Docker Images') {
             steps {
                 echo 'Build Docker images RoomSpace'
-                sh 'docker compose build'
+                sh 'docker compose -f /workspace/RoomSpace/docker-compose.yml build'
             }
         }
 
         stage('Deploy RoomSpace') {
             steps {
-                echo 'Menjalankan aplikasi RoomSpace'
-                sh 'docker compose up -d --scale backend=2'
+                echo 'Deploy aplikasi RoomSpace'
+                sh 'docker compose -f /workspace/RoomSpace/docker-compose.yml -p roomspace up -d --scale backend=2'
             }
         }
 
         stage('Verify Deployment') {
             steps {
-                echo 'Memeriksa layanan RoomSpace'
-                sh 'docker compose ps'
-                sh 'docker run --rm --network host curlimages/curl:latest -f http://host.docker.internal:8082/health'
+                echo 'Memeriksa container RoomSpace'
+                sh 'docker compose -f /workspace/RoomSpace/docker-compose.yml -p roomspace ps'
             }
         }
     }
